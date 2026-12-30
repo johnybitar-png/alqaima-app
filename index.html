@@ -44,6 +44,7 @@ ul.l.card{padding:2px 14px}
 
 .dup{padding:0 12px 10px;font-size:.9rem;color:#6a4a12}.lnk{background:none;border:0;text-decoration:underline;padding:8px 0}.alt .bar small{opacity:.7}
 .alt{margin:10px 0}.alt .bar{margin-top:6px}
+.l li.over{background:#fff0b3;box-shadow:inset -5px 0 0 #f2b200,0 0 12px rgba(242,178,0,.55);border-radius:8px;margin:5px 0}.l li.over .row{padding-inline:12px 8px}.overv{background:#fff0b3;border-radius:8px;padding:2px 8px}.tag.star{background:#ffd24a;border-color:#a87400;color:#3d2a00;font-weight:600}
 </style></head>
 <body><header><div><a class="t" href="#">القائمة</a><button id="lockb" data-a="lock" hidden>قفل</button></div></header><main></main><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 <script>'use strict';
@@ -153,7 +154,7 @@ const refTxt=r=>`${(page(r.page)?.title||r.page).replace(/أغبه/g,'إغبة')
 function rowCard(r){const e=eff(r),s=split(r),w=r.list==='wreath';
  return`<div>${r.status==='struck'?'<p class="flag">هذا السطر مشطوب في الأصل، ولم يدخل في المجموع.</p>':''}${needs(r)?`<p class="flag">يحتاج إلى مراجعة: ${esc(r.note||'')} <button data-a="edit-row" data-id="${esc(r.ref)}">راجِع</button></p>`:''}
  <dl><dt>الاسم في الأصل</dt><dd>${esc(r.name)}</dd>${e.name!==r.name?`<dt>بعد التصحيح</dt><dd>${esc(e.name)}</dd>`:''}
- ${w?`<dt>ساهم</dt><dd>${r.status==='struck'?'مشطوب':'نعم'}</dd><dt>المبلغ</dt><dd class="big">${money(e.amount,e.currency)}</dd>`:s?.tier?`<dt>التخصيص</dt><dd class="big">${money(s.alloc,e.currency)}</dd>`:s?`<dt>الرسم</dt><dd>${money(s.fee,e.currency)}</dd><dt>التخصيص</dt><dd>${s.alloc?money(s.alloc,e.currency):'لا تخصيص'}</dd><dt>إجمالي مساهمته</dt><dd class="big">${money(e.amount,e.currency)}</dd>`:`<dt>المبلغ المسجّل</dt><dd class="big">${amtTxt(r)}</dd>`}
+ ${w?`<dt>ساهم</dt><dd>${r.status==='struck'?'مشطوب':'نعم'}</dd><dt>المبلغ</dt><dd class="big">${money(e.amount,e.currency)}</dd>`:s?.tier?`<dt>التخصيص</dt><dd class="big">${money(s.alloc,e.currency)}</dd>`:s?`<dt>الرسم</dt><dd>${money(s.fee,e.currency)}</dd><dt>التخصيص</dt><dd>${s.alloc?money(s.alloc,e.currency):'لا تخصيص'}</dd><dt>إجمالي مساهمته</dt><dd class="big">${money(e.amount,e.currency)}</dd>`:`<dt>المبلغ المسجّل</dt><dd class="big${over(r)?' overv':''}">${amtTxt(r)}${over(r)?' <span class="tag star">★ فوق المعتاد</span>':''}</dd>`}
  ${r.village?`<dt>البلدة</dt><dd>${esc(vn(r.village))}</dd>`:''}<dt>${w?'تاريخ الإيصال':'تاريخ المساهمة'}</dt><dd>${dt(r.date)}</dd></dl>
  <p class="mut">${w?'':s?esc(s.src)+'. ':r.unpaid&&e.amount==null?'':e.amount==null?'الأصل لا يذكر مبلغًا. ':'الأصل لا يفصل بين الرسم والتخصيص. '}المرجع: ${esc(refTxt(r))}.${!needs(r)&&r.note?' '+esc(r.note)+'.':''}</p>
  <details><summary>${page(r.page)?.img?'صورة السطر من الأصل':'خطأ في القراءة؟'}</summary>${strip(r)}<button data-a="edit-row" data-id="${esc(r.ref)}">تصحيح القراءة</button></details></div>`}
@@ -171,7 +172,9 @@ const pairs=()=>S.houses.filter(h=>blankH(h,'qaima')).map(h=>({h,c:cand(h,'qaima
 /* اسم بلا مبلغ يشبه اسمًا بمبلغ: قد يكون الشخص نفسه مكتوبًا مرّتين */
 let _pc=[];const pairMap=()=>{if(_pc[0]===S.log.length&&_pc[1]===S.rows.length)return _pc[2];const m=new Map;for(const{h,c}of pairs())for(const r of act(h,'qaima'))m.set(r.ref,c.flatMap(x=>act(x.h,'qaima')).filter(x=>eff(x).amount!=null).map(x=>x.ref));_pc=[S.log.length,S.rows.length,m];return m};
 const dupNote=refs=>refs?.length?`<div class="dup">ورد أيضًا بلا مبلغ: ${refs.map(x=>`«${esc(eff(rowBy(x)).name)}»`).join('، ')}. قد يكون الشخص نفسه. <a href="#review/pairs">تأكيد</a></div>`:'';
-const rowLi=(r,_,__,dup)=>`<li class="${r.status}"><button class="row" data-a="open" data-id="${esc(houseOf(r)?.id)}"><b>${esc(eff(r).name)}</b><span class="a">${amtTxt(r)}</span><span class="m mut">${esc(vn(r.village))}${pairMap().has(r.ref)?'<span class="tag y">قد يكون مكرّرًا</span>':''}${houseOf(r)?.close?'<span class="tag">مقرّب</span>':''}${needs(r)?'<span class="tag y">يحتاج مراجعة</span>':''}${r.status==='struck'?'<span class="tag">مشطوب</span>':''}${r.fix?'<span class="tag">مصحّح</span>':''}</span></button>${dupNote(dup)}</li>`;
+/* في القائمة وحدها: من دفع أكثر من المعتاد (فوق 10,000 ل.ل.) */
+const USUAL=10000,over=r=>{const e=eff(r);return r.list==='qaima'&&r.status==='active'&&(e.currency||'LBP')==='LBP'&&e.amount>USUAL};
+const rowLi=(r,_,__,dup)=>`<li class="${r.status}${over(r)?' over':''}"><button class="row" data-a="open" data-id="${esc(houseOf(r)?.id)}"><b>${esc(eff(r).name)}</b><span class="a">${amtTxt(r)}</span><span class="m mut">${esc(vn(r.village))}${over(r)?'<span class="tag star">★ فوق المعتاد</span>':''}${pairMap().has(r.ref)?'<span class="tag y">قد يكون مكرّرًا</span>':''}${houseOf(r)?.close?'<span class="tag">مقرّب</span>':''}${needs(r)?'<span class="tag y">يحتاج مراجعة</span>':''}${r.status==='struck'?'<span class="tag">مشطوب</span>':''}${r.fix?'<span class="tag">مصحّح</span>':''}</span></button>${dupNote(dup)}</li>`;
 /* إن رُبط اسم بلا مبلغ باسم بمبلغ، يظهر سطر المبلغ وحده */
 const best=(h,l)=>{const r=hRows(h,l),k=r.filter(x=>x.status==='active'&&eff(x).amount!=null);return k.length?k:r};
 /* خيارات سريعة: الصيغ الواردة فعلًا في اللوائح والقريبة ممّا كُتب */
