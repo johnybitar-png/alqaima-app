@@ -1,7 +1,7 @@
-const C='qaima-f14f1b03e2',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','data.enc'];
+const C='qaima-64cf7a5613',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','data.enc'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 /* نافذة مفتوحة على نسخة قديمة لا تعرف هذه الرسالة: يُعاد تحميلها من هنا */
-const tell=c=>new Promise(ok=>{const m=new MessageChannel,t=setTimeout(()=>ok(c.navigate(c.url).catch(()=>{})),1500);m.port1.onmessage=()=>{clearTimeout(t);ok()};c.postMessage({qaima:'f14f1b03e2'},[m.port2])});
+const tell=c=>new Promise(ok=>{const m=new MessageChannel,t=setTimeout(()=>ok(c.navigate(c.url).catch(()=>{})),1500);m.port1.onmessage=()=>{clearTimeout(t);ok()};c.postMessage({qaima:'64cf7a5613'},[m.port2])});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>{const old=k.filter(x=>x.startsWith('qaima-')&&x!==C);return Promise.all(old.map(x=>caches.delete(x))).then(()=>clients.claim()).then(()=>old.length?clients.matchAll({type:'window'}):[]).then(a=>{a.forEach(tell)})})));
 /* الصفحة والبيانات من الشبكة أوّلًا لتصل أحدث نسخة عند الفتح، ومن الجهاز إن غاب الاتّصال أو تأخّر */
 const net=(u,ms)=>caches.match(u).then(c=>{const n=fetch(u,{cache:'no-cache'}).then(r=>r.ok?r:c||r);return c?Promise.race([n.catch(()=>c),new Promise(z=>setTimeout(()=>z(c),ms))]):n});
